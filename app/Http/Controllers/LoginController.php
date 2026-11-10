@@ -10,31 +10,26 @@ class LoginController extends Controller
     public function index()
     {
         if (Auth::check()) {
-            return redirect()->route('admin.home');
+            return redirect()->route('dashboard');
         }
-
         return view('login');
     }
 
     public function actionLogin(Request $request)
     {
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required'],
-        ]);
+        $credentials = $request->only('email', 'password');
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
-
-            return redirect()->intended(route('admin.home'));
+            return redirect()->route('admin.home');
+        } else {
+            session()->flash('error', 'Email atau password salah');
         }
 
-        return back()
-            ->with('error', 'Email atau Password salah')
-            ->withInput($request->only('email'));
+        return redirect('/login');
     }
 
-    public function logout(Request $request)
+    public function actionLogout(Request $request)
     {
         Auth::logout();
 

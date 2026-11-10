@@ -1,4 +1,4 @@
-@extends('admin.tamplate')
+@extends('admin.template')
 
 @section('title', 'Edit Project')
 

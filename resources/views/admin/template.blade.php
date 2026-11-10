@@ -1,18 +1,24 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>@yield('title', 'Admin Panel')</title>
+    <title>Admin Panel</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
-        rel="stylesheet">
-    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-<link rel="stylesheet"
-    href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="{{ asset('DataTables/datatables.min.css') }}">
+
+    <!-- jQuery -->
+    <script src="{{ asset('DataTables/jquery-3.6.1.js') }}"></script>
+
+    <!-- DataTables JS -->
+    <script src="{{ asset('DataTables/datatables.min.js') }}"></script>
+
     <style>
         body {
             background-color: #f8f8f8;
@@ -21,7 +27,7 @@
         .admin-sidebar {
             width: 250px;
             background-color: #343a40;
-            color: #fff;
+            color: white;
             min-height: 100vh;
             position: fixed;
             top: 0;
@@ -30,7 +36,7 @@
         }
 
         .admin-sidebar .nav-link {
-            color: #fff;
+            color: white;
             padding: 10px 20px;
             display: block;
         }
@@ -61,55 +67,76 @@
 
 <body>
 
+    <!-- Sidebar -->
     <div class="admin-sidebar shadow">
+
         <h4 class="text-center fw-bold text-white pb-3 border-bottom border-secondary">
             Admin Panel
         </h4>
 
         <ul class="nav flex-column mt-3">
+
             <li class="nav-item">
-                <a class="nav-link text-white" href="{{ route('admin.home') }}">
+                <a class="nav-link" href="{{ route('admin.home') }}">
                     Dashboard
                 </a>
             </li>
 
             <li class="nav-item">
-                <a class="nav-link text-white" href="{{ route('admin.projects.index') }}">
+                <a class="nav-link" href="{{ route('admin.projects.index') }}">
                     Project
                 </a>
             </li>
-    </ul>
 
-    <div class="p-3 border-top border-secondary">
-        <a href="{{ route('logout') }}" class="btn btn-danger w-100">Logout</a>
-    </div>
-</div>
+        </ul>
 
-<div class="admin-content">
-        <div class="d-flex justify-content-between align-items-center pb-3 mb-4 border-bottom bg-white p-3 rounded shadow-sm">
-            <h3 class="fw-bold mb-0">@yield('title', 'Dashboard')</h3>
-<span class="text-muted fw-semibold">Halo, {{ Auth::user()?->name ?? 'Admin' }} </span>
+        <div class="p-3 mt-4 border-top border-secondary">
+            <form action="{{ route('actionLogout') }}" method="POST">
+                @csrf
+
+                <button type="submit" class="btn btn-danger px-4">
+                    Logout
+                </button>
+            </form>
         </div>
 
+    </div>
+
+    <!-- Main Content -->
+    <div class="admin-content">
+
+        <div class="d-flex justify-content-between align-items-center pb-3 mb-4 border-bottom bg-white p-3 rounded shadow-sm">
+
+            <h3 class="fw-bold mb-0">Dashboard</h3>
+
+            <span class="text-muted fw-semibold">
+                Halo, {{ Auth::user()->name }}
+            </span>
+
+        </div>
+
+        <!-- Success Alert -->
         @if (session('success'))
             <div class="alert alert-success alert-dismissible fade show" role="alert">
+
                 {{ session('success') }}
 
                 <button type="button" class="btn-close"
-                    data-bs-dismiss="alert" aria-label="Close"></button>
+                    data-bs-dismiss="alert"></button>
+
             </div>
         @endif
+
+        <!-- Page Content -->
         @yield('content')
 
     </div>
 
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-
-    <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-
+    <!-- Page Scripts -->
     @stack('scripts')
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>

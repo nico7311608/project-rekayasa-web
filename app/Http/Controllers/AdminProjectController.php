@@ -2,104 +2,136 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Project;
 use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
+use App\Models\Project;
 
 class AdminProjectController extends Controller
 {
-    // Menampilkan daftar project
+    /**
+     * Display a listing of the resource.
+     */
     public function index()
     {
-        $projects = Project::orderBy('id', 'asc')->get();
-
+        $projects = Project::latest()->get();
         return view('admin.projects.index', compact('projects'));
     }
 
-    // Menampilkan form tambah project
+    /**
+     * Show the form for creating a new resource.
+     */
     public function create()
     {
-        return view('admin.projects.tambah');
+        return view('admin.projects.create');
     }
 
-    // Menyimpan project baru
+    /**
+     * Store a newly created resource in storage.
+     */
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
+        $request->validate([
+            'title'       => 'required|string|max:255',
             'description' => 'required|string',
-            'teknologi' => 'required|string|max:255',
-            'image' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'status' => 'required|in:Selesai,In Progress',
+            'image'       => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
-        $imageName = time() . '.' . $request->file('image')->extension();
+        $data = $request->except('image');
 
-        $request->file('image')->move(public_path('images'), $imageName);
+        if ($request->hasFile('image')) {
+            $image = $request->file('image');
+            $imageName = time() . '_' . $image->getClientOriginalName();
+            $image->move(public_path('images'), $imageName);
+            $data['image'] = $imageName;
+        }
 
-        $validated['image'] = $imageName;
+        Project::create($data);
 
-        Project::create($validated);
-
-        return redirect()
-            ->route('admin.projects.index')
-            ->with('success', 'Project berhasil ditambahkan!');
+        return redirect()->route('admin.projects.index')->with('success', 'Data project berhasil ditambahkan!');
     }
 
-    // Menampilkan detail project
+    /**
+     * Display the specified resource.
+     */
     public function show(string $id)
     {
-        $project = Project::findOrFail($id);
-
-        return view('admin.projects.show', compact('project'));
+        //
     }
 
-    // Menampilkan form edit project
+    /**
+     * Show the form for editing the specified resource.
+     */
     public function edit(string $id)
     {
         $project = Project::findOrFail($id);
-
         return view('admin.projects.edit', compact('project'));
     }
 
-    // Memperbarui project
+    /**
+     * Update the specified resource in storage.
+     */
     public function update(Request $request, string $id)
     {
         $project = Project::findOrFail($id);
 
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
+        $request->validate([
+            'title'       => 'required|string|max:255',
             'description' => 'required|string',
-            'teknologi' => 'required|string|max:255',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'status' => 'required|in:Selesai,In Progress',
+            'image'       => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
-        // Ganti gambar hanya jika pengguna mengunggah gambar baru
+        $data = $request->except('image');
+
         if ($request->hasFile('image')) {
-            $imageName = time() . '.' . $request->file('image')->extension();
+            // Hapus gambar lama jika ada
+            if ($project->image && file_exists(public_path('images/' . $project->image))) {
+                unlink(public_path('images/' . $project->image));
+            }
 
-            $request->file('image')->move(public_path('images'), $imageName);
-
-            $validated['image'] = $imageName;
+            $image = $request->file('image');
+            $imageName = time() . '_' . $image->getClientOriginalName();
+            $image->move(public_path('images'), $imageName);
+            $data['image'] = $imageName;
         }
 
-        // Perbarui data project yang dipilih
-        $project->update($validated);
+        $project->update($data);
 
-        return redirect()
-            ->route('admin.projects.index')
-            ->with('success', 'Project berhasil diperbarui!');
+        return redirect()->route('admin.projects.index')->with('success', 'Data project berhasil diperbarui!');
     }
 
-    // Menghapus project
+    /**
+     * Remove the specified resource from storage.
+     */
     public function destroy(string $id)
     {
         $project = Project::findOrFail($id);
-
+        
+        if ($project->image && file_exists(public_path('images/' . $project->image))) {
+            unlink(public_path('images/' . $project->image));
+        }
+        
         $project->delete();
 
-        return redirect()
-            ->route('admin.projects.index')
-            ->with('success', 'Data project berhasil dihapus!');
+        return redirect()->route('admin.projects.index')->with('success', 'Data project berhasil dihapus!');
+    }
+
+    public function exportPdf()
+    {
+        $projects = Project::all();
+
+        $pdf = Pdf::loadView('admin.projects.pdf', compact('projects'))
+        ->setPaper('a4', 'landscape');
+            
+        return $pdf->stream('laporan-projects.pdf');
+    }
+
+    public function exportPdfById($id)
+    {
+        $project = Project::findOrFail($id);
+
+        $pdf = Pdf::loadView('admin.projects.pdf_single', compact('project'))
+        ->setPaper('a4', 'landscape');
+            
+        return $pdf->stream('laporan-project' . $project->id . '.pdf');
     }
 }
