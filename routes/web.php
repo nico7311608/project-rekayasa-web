@@ -34,3 +34,9 @@ Route::prefix('admin')->name('admin.')->middleware('auth.admin')->group(function
     Route::get('/reports/products', [ReportController::class, 'products'])->name('reports.products');
     Route::get('/reports/products/pdf', [ReportController::class, 'productsPdf'])->name('reports.products.pdf');
 });
+
+// ===== SEMENTARA: hapus setelah dipakai sekali =====
+Route::get('/setup-data/nico-frozen-7391', function () {
+    \Illuminate\Support\Facades\Artisan::call('db:seed', ['--force' => true]);
+    return 'Seeder selesai.';
+});
